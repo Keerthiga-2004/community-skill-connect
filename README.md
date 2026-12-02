@@ -1,222 +1,156 @@
-# 🔗 Community Skill Connect — Full Stack
+# 🔗 Community Skill Connect
 
-A complete community service marketplace with **React + Vite** frontend and **Node.js + Express + MongoDB** backend, featuring role-based dashboards for Users, Providers, and Admins.
+A full-stack service marketplace where people find trusted local professionals (plumbers, tutors, bakers, electricians and more), book them, and review their work. It has three role-based experiences: **User**, **Provider** and **Admin**.
+
+**Stack:** React 18 · Vite · Node.js · Express · MongoDB (Mongoose) · JWT auth
 
 ---
 
-## 🚀 Quick Start
+## 📸 Screenshots
+
+| Login | User dashboard |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![User dashboard](docs/screenshots/user-dashboard.png) |
+
+| Provider dashboard | Admin dashboard |
+|---|---|
+| ![Provider dashboard](docs/screenshots/provider-dashboard.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+
+---
+
+## ✨ Features
+
+### 👤 User
+- Browse, search and filter services by category
+- Multi-step booking (date, time, address, payment method)
+- Track bookings and cancel pending ones
+- Rate and review services
+- Emergency service finder
+- Report an issue to the admin team
+- Notifications for booking updates
+- SkillBot, a rule-based FAQ assistant
+
+### 🔧 Provider
+- Create, edit and delete skill listings
+- Accept or reject incoming booking requests
+- Mark skills as available for emergency calls
+- Notifications for new booking requests
+- Report an issue to the admin team
+
+### 🛡️ Admin
+- Platform stats (users, providers, skills, bookings, revenue)
+- Suspend or activate users and providers
+- Review and resolve reported issues
+- Notifications for newly opened issues
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite 5, custom CSS |
+| State | React Context API |
+| Backend | Node.js, Express 4 |
+| Database | MongoDB, Mongoose 8 |
+| Auth | JSON Web Tokens, bcryptjs |
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 - Node.js 18+
-- MongoDB (local or MongoDB Atlas)
+- MongoDB running locally (or a MongoDB Atlas connection string)
 
----
+### 1. Clone the repository
+```bash
+git clone https://github.com/Keerthiga-2004/community-skill-connect.git
+cd community-skill-connect
+```
 
-### 1️⃣ Backend Setup
-
+### 2. Backend
 ```bash
 cd backend
 npm install
+cp .env.example .env     # on Windows: copy .env.example .env
 ```
-
-Create `.env` (already included — edit if needed):
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/skillconnect
-JWT_SECRET=skillconnect_super_secret_jwt_key_2024
-NODE_ENV=development
-```
-
-Seed the database with demo data:
+Open `.env` and set your own `JWT_SECRET`. Then seed demo data and start the server:
 ```bash
 npm run seed
+npm run dev
 ```
+The API runs at `http://localhost:5000`. If that port is busy, change `PORT` in `.env` and the proxy `target` in `frontend/vite.config.js` to match.
 
-Start the backend server:
-```bash
-npm run dev      # development (auto-restart)
-# or
-npm start        # production
-```
-
-Server runs at: `http://localhost:5000`
-
----
-
-### 2️⃣ Frontend Setup
-
+### 3. Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
-Frontend runs at: `http://localhost:5173`
-
-> The Vite dev server proxies `/api` requests to `http://localhost:5000` automatically.
+The app runs at `http://localhost:5173`. Vite proxies `/api` requests to the backend.
 
 ---
 
-## 🔐 Demo Credentials
+## 🔐 Demo Accounts
 
-All demo passwords: **`password123`**
+All seeded accounts use the password `password123`.
 
-| Role     | Email                       |
-|----------|-----------------------------|
-| Admin    | admin@skillconnect.com      |
-| Provider | rajesh@email.com            |
-| User     | amit@email.com              |
+| Role | Email |
+|---|---|
+| Admin | admin@skillconnect.com |
+| Provider | rajesh@email.com |
+| User | amit@email.com |
 
-More providers: `priya@email.com`, `meena@email.com`, `venkat@email.com`
-More users: `neha@email.com`, `kiran@email.com`
+> `npm run seed` clears existing data in the `skillconnect` database before inserting demo data.
+
+---
+
+## 🌐 API Overview
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile` |
+| Skills | `GET /api/skills`, `GET /api/skills/my`, `POST /api/skills`, `PUT /api/skills/:id`, `DELETE /api/skills/:id`, `POST /api/skills/:id/reviews` |
+| Bookings | `POST /api/bookings`, `GET /api/bookings/my`, `GET /api/bookings/requests`, `PATCH /api/bookings/:id/status` |
+| Issues | `POST /api/issues`, `GET /api/issues/my` |
+| Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/suspend`, `PATCH /api/admin/users/:id/activate`, `GET /api/admin/issues`, `PATCH /api/admin/issues/:id` |
 
 ---
 
 ## 🗂️ Project Structure
 
 ```
-skillconnect/
+community-skill-connect/
 ├── backend/
 │   ├── src/
-│   │   ├── models/
-│   │   │   ├── User.js         # User schema (bcrypt passwords)
-│   │   │   ├── Skill.js        # Skills with embedded reviews
-│   │   │   ├── Booking.js      # Booking lifecycle
-│   │   │   └── Issue.js        # Issue reports
-│   │   ├── routes/
-│   │   │   ├── auth.js         # Register, login, profile
-│   │   │   ├── skills.js       # CRUD + reviews
-│   │   │   ├── bookings.js     # Create, accept/reject
-│   │   │   └── admin.js        # Stats, user management
-│   │   ├── middleware/
-│   │   │   └── auth.js         # JWT middleware + role guards
-│   │   ├── seed.js             # Database seeder
-│   │   └── index.js            # Express server entry
-│   ├── .env
-│   └── package.json
-│
+│   │   ├── models/        # User, Skill, Booking, Issue
+│   │   ├── routes/        # auth, skills, bookings, issues, admin
+│   │   ├── middleware/    # JWT auth + role guards
+│   │   ├── seed.js        # demo data
+│   │   └── index.js       # Express entry point
+│   └── .env.example
 └── frontend/
-    ├── src/
-    │   ├── components/
-    │   │   ├── Login.jsx        # Auth (sign in / register)
-    │   │   ├── Navbar.jsx       # Top nav with search & emergency
-    │   │   ├── Sidebar.jsx      # Role-based navigation
-    │   │   ├── SkillCard.jsx    # Service card with reviews
-    │   │   ├── BookingPage.jsx  # Multi-step booking modal
-    │   │   ├── BookingRequests.jsx  # Provider booking management
-    │   │   ├── AddSkill.jsx     # Create/edit skill form
-    │   │   ├── UserDashboard.jsx    # Browse & book services
-    │   │   ├── ProviderDashboard.jsx # Manage skills & bookings
-    │   │   ├── AdminDashboard.jsx   # Full platform management
-    │   │   ├── Emergency.jsx    # Emergency service modal
-    │   │   └── AISupport.jsx    # AI chat assistant
-    │   ├── contexts/
-    │   │   └── AuthContext.jsx  # Global auth state
-    │   ├── services/
-    │   │   └── api.js           # All API calls (centralised)
-    │   └── styles/
-    │       ├── global.css       # Full design system
-    │       └── Login.css        # Login page styles
-    ├── index.html
-    ├── vite.config.js
-    └── package.json
+    └── src/
+        ├── components/    # dashboards, booking, navbar, sidebar...
+        ├── contexts/      # AuthContext
+        └── services/      # api.js (all API calls)
 ```
 
 ---
 
-## 🌐 API Endpoints
+## 🧭 Roadmap
 
-### Auth
-| Method | Endpoint           | Description          | Auth |
-|--------|--------------------|----------------------|------|
-| POST   | /api/auth/register | Register new user    | ❌   |
-| POST   | /api/auth/login    | Login                | ❌   |
-| GET    | /api/auth/me       | Get current user     | ✅   |
-| PUT    | /api/auth/profile  | Update profile       | ✅   |
-
-### Skills
-| Method | Endpoint               | Description           | Auth       |
-|--------|------------------------|-----------------------|------------|
-| GET    | /api/skills            | Browse all skills     | ❌         |
-| GET    | /api/skills/my         | My skills (provider)  | Provider   |
-| POST   | /api/skills            | Create skill          | Provider   |
-| PUT    | /api/skills/:id        | Update skill          | Provider   |
-| DELETE | /api/skills/:id        | Delete skill          | Provider   |
-| POST   | /api/skills/:id/reviews | Add review           | User       |
-
-### Bookings
-| Method | Endpoint                    | Description           | Auth     |
-|--------|-----------------------------|-----------------------|----------|
-| POST   | /api/bookings               | Create booking        | User     |
-| GET    | /api/bookings/my            | My bookings           | User     |
-| GET    | /api/bookings/requests      | Provider requests     | Provider |
-| PATCH  | /api/bookings/:id/status    | Accept / reject       | Provider |
-
-### Admin
-| Method | Endpoint                     | Description         | Auth  |
-|--------|------------------------------|---------------------|-------|
-| GET    | /api/admin/stats             | Platform statistics | Admin |
-| GET    | /api/admin/users             | All users           | Admin |
-| PATCH  | /api/admin/users/:id/suspend | Suspend user        | Admin |
-| PATCH  | /api/admin/users/:id/activate | Activate user      | Admin |
-| GET    | /api/admin/issues            | All issues          | Admin |
-| PATCH  | /api/admin/issues/:id        | Update issue status | Admin |
-
----
-
-## ✨ Features
-
-### 👤 User Dashboard
-- Browse & search services with live filtering
-- Category filter chips
-- Book services (multi-step: date → time → payment)
-- View and manage own bookings (cancel pending)
-- Write and post reviews with star ratings
-- Emergency service finder
-- AI chat support (SkillBot)
-
-### 🔧 Provider Dashboard
-- Manage own skill listings (create, edit, delete)
-- View incoming booking requests
-- Accept or reject bookings
-- Emergency availability flag
-- Profile page
-
-### 🛡️ Admin Dashboard
-- Real-time platform stats from database
-- Skills management table
-- Users & Providers management (suspend/activate)
-- Reported issues (resolve / investigate)
-- Revenue tracking
-
----
-
-## 🛠️ Tech Stack
-
-| Layer     | Technology                    |
-|-----------|-------------------------------|
-| Frontend  | React 18, Vite 5              |
-| Styling   | Custom CSS (Syne + Nunito)    |
-| State     | React Context API             |
-| Backend   | Node.js, Express 4            |
-| Database  | MongoDB, Mongoose 8           |
-| Auth      | JWT (jsonwebtoken), bcryptjs  |
-
----
-
-## 🔧 MongoDB Atlas (Cloud)
-
-Replace `MONGO_URI` in `.env`:
-```env
-MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/skillconnect
-```
+- [ ] Forgot password and email verification
+- [ ] Image upload for skill listings
+- [ ] Online payment gateway
+- [ ] Direct messaging between users and providers
+- [ ] Pagination for large lists
 
 ---
 
 ## 📝 Notes
 
-- JWT tokens expire after **7 days**
-- All passwords are bcrypt-hashed (10 salt rounds)
-- Admin account can only be created via seed or directly in MongoDB
-- Skills support real-time rating recalculation after reviews
-- Vite proxy handles CORS in development automatically
+- JWT tokens expire after 7 days
+- Passwords are hashed with bcrypt
+- Admin accounts are created only through the seed script or directly in MongoDB

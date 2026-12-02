@@ -19,7 +19,7 @@ const seed = async () => {
     const hashedPass = await bcrypt.hash('password123', 10);
 
     const admin = await User.create({
-      name: 'Admin User', email: 'admin@skillconnect.com', password: hashedPass,
+      name: 'Admin User', email: 'admin@skillconnect.com', password: 'password123',
       role: 'admin', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin'
     });
 
