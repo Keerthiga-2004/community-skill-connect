@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../../services/api';
+import { api } from '../services/api';
 
 const issueTypes = ['Payment problem', 'Booking issue', 'Provider no-show', 'Poor service quality', 'App bug', 'Account issue', 'Other'];
 
